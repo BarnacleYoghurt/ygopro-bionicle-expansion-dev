@@ -37,14 +37,14 @@ function s.target1(e,tp,eg,ep,ev,re,r,rp,chk)
     Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,0,1,tp,LOCATION_HAND)
 end
 function s.operation1(e,tp,eg,ep,ev,re,r,rp)
-    --Cannot Special Summon from the Extra Deck, except EARTH monsters
+    --Cannot Special Summon, except EARTH and/or "Matoran" monsters
     local e1=Effect.CreateEffect(e:GetHandler())
     e1:SetDescription(aux.Stringid(id,2))
     e1:SetType(EFFECT_TYPE_FIELD)
     e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET|EFFECT_FLAG_CLIENT_HINT)
     e1:SetTargetRange(1,0)
     e1:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
-    e1:SetTarget(function (e,c) return c:IsLocation(LOCATION_EXTRA) and not c:IsAttribute(ATTRIBUTE_EARTH) end)
+    e1:SetTarget(function (e,c) return not (c:IsAttribute(ATTRIBUTE_EARTH) or c:IsSetCard(SET_MATORAN)) end)
     e1:SetReset(RESET_PHASE|PHASE_END)
     Duel.RegisterEffect(e1,tp)
 
