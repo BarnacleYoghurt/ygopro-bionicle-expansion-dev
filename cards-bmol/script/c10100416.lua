@@ -20,6 +20,7 @@ function s.initial_effect(c)
     e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
     e2:SetRange(LOCATION_GRAVE)
     e2:SetCode(EVENT_FREE_CHAIN)
+    e2:SetCost(Cost.SelfBanish)
     e2:SetTarget(s.target2)
     e2:SetOperation(s.operation2)
     e2:SetCountLimit(1,{id,1})
@@ -46,7 +47,14 @@ end
 function s.operation1(e,tp,eg,ep,ev,re,r,rp)
     local tg=Duel.GetTargetCards(e)
     if #tg>0 and Duel.SendtoDeck(tg,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)>0 then
-        Duel.Draw(tp,1,REASON_EFFECT)
+        local g=Duel.GetOperatedGroup()
+        if g:IsExists(Card.IsLocation,1,nil,LOCATION_DECK) then
+            Duel.ShuffleDeck(tp)
+        end
+        if g:IsExists(Card.IsLocation,1,nil,LOCATION_DECK|LOCATION_EXTRA) then
+            Duel.BreakEffect()
+            Duel.Draw(tp,1,REASON_EFFECT)
+        end
     end
 end
 function s.filter2a(c)
@@ -72,7 +80,8 @@ function s.operation2(e,tp,eg,ep,ev,re,r,rp)
         and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
             Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
             local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.filter2b),tp,LOCATION_GRAVE|LOCATION_REMOVED,0,1,3,nil)
-            local ct=Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
+            Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
+            local ct=Duel.GetOperatedGroup():FilterCount(Card.IsLocation,nil,LOCATION_DECK|LOCATION_EXTRA)
             if ct>0 then
                 Duel.Recover(tp,ct*600,REASON_EFFECT)
             end
