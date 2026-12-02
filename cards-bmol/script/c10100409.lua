@@ -21,10 +21,10 @@ function s.initial_effect(c)
 end
 function s.filter1a(c,tp)
     return c:IsSetCard(SET_KORO) and c:IsFieldSpell() and not c:IsForbidden() and c:CheckUniqueOnField(tp)
-       and Duel.IsExistingMatchingCard(s.filter1b,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil,c.listed_attributes)
+       and Duel.IsExistingMatchingCard(s.filter1b,tp,LOCATION_MZONE|LOCATION_GRAVE,LOCATION_MZONE,1,nil,c.listed_attributes)
 end
 function s.filter1b(c,attr)
-    if c:IsFaceup() and attr then
+    if attr and not c:IsFacedown() then
         for _,a in ipairs(attr) do
             if c:IsAttribute(a) then return true end
         end
