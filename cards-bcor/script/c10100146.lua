@@ -56,7 +56,7 @@ function s.filter3(c,tp)
     return c:IsAttribute(ATTRIBUTE_WATER) and c:IsSetCard(0xb01) and not c:IsCode(id) and c:IsControler(tp)
 end
 function s.condition3(e,tp,eg,ep,ev,re,r,rp)		
-return eg:IsExists(s.filter3,1,nil,tp)
+    return eg:IsExists(s.filter3,1,nil,tp) and not eg:IsContains(e:GetHandler())
 end
 function s.target3(e,tp,eg,ep,ev,re,r,rp,chk)
     local c=e:GetHandler()
