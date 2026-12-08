@@ -88,8 +88,8 @@ function s.operation3(e,tp,eg,ep,ev,re,r,rp)
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
     local tc=Duel.SelectMatchingCard(tp,s.filter3,tp,LOCATION_GRAVE|LOCATION_REMOVED,0,1,1,nil):GetFirst()
     local l=Duel.GetFlagEffectLabel(tp,id) or 0
-    if tc and Duel.SendtoDeck(tc,tp,SEQ_DECKBOTTOM,REASON_EFFECT)>0 and
-       tc:IsLocation(LOCATION_DECK|LOCATION_EXTRA) and (l&2)>0 and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
+    if tc and Duel.SendtoDeck(tc,tp,SEQ_DECKBOTTOM,REASON_EFFECT)>0 and tc:IsLocation(LOCATION_DECK|LOCATION_EXTRA) and
+       (l&2)>0 and Duel.GetFieldGroupCount(1-tp,LOCATION_ONFIELD,0)>0 and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
         Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
         local g=Duel.SelectMatchingCard(tp,aux.TRUE,1-tp,LOCATION_ONFIELD,0,1,1,nil)
         if #g>0 then
