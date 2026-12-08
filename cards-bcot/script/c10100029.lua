@@ -42,10 +42,14 @@ function s.initial_effect(c)
 
     Duel.AddCustomActivityCounter(id,ACTIVITY_CHAIN,s.chainfilter)
     aux.GlobalCheck(s,function()
-        s[0]=0 --attacks you declared this turn
-        s[1]=0 --attacks you declared last turn
-        s[2]=0 --cards you destroyed/banished this turn
-        s[3]=0 --monster effects you resolved this turn
+        s[0]={} --attacks declared by each player this turn
+        s[1]={} --attacks declared by each player last turn
+        s[2]={} --cards each player destroyed/banished this turn
+        s[3]={} --monster effects each player resolved this turn
+        --Q: Why do we always need to count for both players?
+        --A: The checks below don't have a meaningful tp, and if the card
+        --   changes control we could theoretically need the information.
+
         local ge1=Effect.CreateEffect(c)
         ge1:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
         ge1:SetCode(EVENT_ATTACK_ANNOUNCE)
@@ -69,9 +73,9 @@ function s.initial_effect(c)
         -- reset after each cycle
         aux.AddValuesReset(function()
             s[1]=s[0] -- this turn -> last turn
-            s[0]=0
-            s[2]=0
-            s[3]=0
+            s[0]={}
+            s[2]={}
+            s[3]={}
         end)
     end)
 end
@@ -80,19 +84,20 @@ function s.chainfilter(re,tp,cid)
     return not re:IsActiveType(TYPE_MONSTER)
 end
 function s.checkop_attacks(e,tp,eg,ep,ev,re,r,rp)
-    if ep==tp then s[0]=s[0]+1 end
+    if s[0][ep]==nil then s[0][ep]=0 end
+    s[0][ep]=s[0][ep]+1
 end
 function s.checkfilter_leave(c,p)
     return c:IsPreviousControler(p) and c:IsReason(REASON_EFFECT)
 end
 function s.checkop_leave(e,tp,eg,ep,ev,re,r,rp)
-    if rp==tp then
-        local ct=eg:FilterCount(s.checkfilter_leave,nil,1-tp)
-        s[2]=s[2]+ct
-    end
+    if s[2][rp]==nil then s[2][rp]=0 end
+    local ct=eg:FilterCount(s.checkfilter_leave,nil,1-rp)
+    s[2][rp]=s[2][rp]+ct
 end
 function s.checkop_res(e,tp,eg,ep,ev,re,r,rp)
-    if re:IsMonsterEffect() and rp==tp then s[3]=s[3]+1 end
+    if s[3][rp]==nil then s[3][rp]=0 end
+    if re:IsMonsterEffect() then s[3][rp]=s[3][rp]+1 end
 end
 
 function s.condition(e)
@@ -101,14 +106,17 @@ function s.condition(e)
     return g:GetCount()>0 and g:GetCount()==g:FilterCount(Card.IsAttribute,nil,ATTRIBUTE_WATER)
 end
 function s.condition1(e)
-    return s.condition(e) and s[1]==0
+    local ct=s[1][e:GetHandlerPlayer()] or 0
+    return s.condition(e) and ct==0
 end
 function s.target1(e,c)
     return c:IsStatus(STATUS_SUMMON_TURN|STATUS_FLIP_SUMMON_TURN|STATUS_SPSUMMON_TURN)
 end
 function s.condition2(e)
-    return s.condition(e) and s[2]==0
+    local ct=s[2][e:GetHandlerPlayer()] or 0
+    return s.condition(e) and ct==0
 end
 function s.condition3(e)
-    return s.condition(e) and s[3]==0
+    local ct=s[3][e:GetHandlerPlayer()] or 0
+    return s.condition(e) and ct==0
 end

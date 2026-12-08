@@ -54,17 +54,17 @@ function s.tunersub(c,scard,sumtype,tp)
 end
 -- Label: 1=Paid, 2=Gained, 3=Both
 function s.checkop_paid(e,tp,eg,ep,ev,re,r,rp)
-    local l=Duel.GetFlagEffectLabel(tp,id) or 0
+    local l=Duel.GetFlagEffectLabel(ep,id) or 0
     if (l&1)==0 then
-        Duel.RegisterFlagEffect(tp,id,RESET_PHASE|PHASE_END,0,1)
-        Duel.SetFlagEffectLabel(tp,id,(l|1))
+        Duel.RegisterFlagEffect(ep,id,RESET_PHASE|PHASE_END,0,1)
+        Duel.SetFlagEffectLabel(ep,id,(l|1))
     end
 end
 function s.checkop_gained(e,tp,eg,ep,ev,re,r,rp)
-    local l=Duel.GetFlagEffectLabel(tp,id) or 0
+    local l=Duel.GetFlagEffectLabel(ep,id) or 0
     if (l&2)==0 then
-        Duel.RegisterFlagEffect(tp,id,RESET_PHASE|PHASE_END,0,1)
-        Duel.SetFlagEffectLabel(tp,id,(l|2))
+        Duel.RegisterFlagEffect(ep,id,RESET_PHASE|PHASE_END,0,1)
+        Duel.SetFlagEffectLabel(ep,id,(l|2))
     end
 end
 function s.value1(e,c)
