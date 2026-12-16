@@ -71,7 +71,15 @@ function s.operation1(e,tp,eg,ep,ev,re,r,rp,c)
     g:DeleteGroup()
 end
 function s.extrafil(e,tp,mg)
-    if e:GetHandler():HasFlagEffect(id) then
+    --extrafil is used in target chk before extratg ever runs, so it has to
+    --look for the flag in different places outside and inside of a chain.
+    --(chk happens before activation, so this distinction is sufficient)
+    local cond=e:GetHandler():HasFlagEffect(id)
+    if Chain.GetCurrentLink()>0 then
+        local cd=e:GetChainData()
+        cond=cd.use_shuffle
+    end
+    if cond then
         local eg=Duel.GetMatchingGroup(aux.NecroValleyFilter(Fusion.IsMonsterFilter(Card.IsAbleToDeck)),tp,LOCATION_GRAVE,0,nil)
               +  Duel.GetMatchingGroup(Fusion.IsMonsterFilter(Card.IsFaceup,Card.IsAbleToDeck),tp,LOCATION_REMOVED,0,nil)
         return eg
@@ -81,6 +89,9 @@ end
 function s.extratg(e,tp,eg,ep,ev,re,r,rp,chk)
     if chk==0 then return true end
     Duel.SetPossibleOperationInfo(0,CATEGORY_TODECK,nil,0,tp,LOCATION_GRAVE|LOCATION_REMOVED)
+    --extratg runs at the end of the target function, so (only) operation can check this
+    local cd=e:GetChainData()
+    cd.use_shuffle=e:GetHandler():HasFlagEffect(id)
 end
 function s.extraop(e,tc,tp,sg)
     local rg=sg:Filter(Card.IsLocation,nil,LOCATION_GRAVE|LOCATION_REMOVED)
