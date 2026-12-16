@@ -37,7 +37,7 @@ function s.initial_effect(c)
 end
 s.listed_series={0xb08}
 function s.filter2(c,xc,tp)
-    return c:IsCanBeXyzMaterial(xc,tp,REASON_EFFECT)
+    return c:IsMonster() and c:IsCanBeXyzMaterial(xc,tp,REASON_EFFECT)
 end
 function s.target2(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
     local c=e:GetHandler()
