@@ -2,12 +2,12 @@
 local s,id=GetID()
 function s.initial_effect(c)
     --Activate the turn it was Set
-	local e0=Effect.CreateEffect(c)
-	e0:SetType(EFFECT_TYPE_SINGLE)
-	e0:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
-	e0:SetCode(EFFECT_TRAP_ACT_IN_SET_TURN)
-	e0:SetCondition(s.condition0)
-	c:RegisterEffect(e0)
+    local e0=Effect.CreateEffect(c)
+    e0:SetType(EFFECT_TYPE_SINGLE)
+    e0:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
+    e0:SetCode(EFFECT_TRAP_ACT_IN_SET_TURN)
+    e0:SetCondition(s.condition0)
+    c:RegisterEffect(e0)
     --Activate
     local e1=Effect.CreateEffect(c)
     e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
@@ -17,14 +17,24 @@ function s.initial_effect(c)
     e1:SetOperation(s.operation1)
     e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
     c:RegisterEffect(e1)
-	Duel.AddCustomActivityCounter(id,ACTIVITY_CHAIN,s.chainfilter)
+    aux.GlobalCheck(s,function()
+        --Set by the effect of a WATER monster?
+        local ge=Effect.CreateEffect(c)
+        ge:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
+        ge:SetCode(EVENT_SSET)
+        ge:SetOperation(s.checkop)
+        Duel.RegisterEffect(ge,0)
+    end)
 end
-function s.chainfilter(re,tp,cid)
-    local attr=Duel.GetChainInfo(cid,CHAININFO_TRIGGERING_ATTRIBUTE)
-    return not (re:IsMonsterEffect() and attr~=ATTRIBUTE_WATER)
+function s.checkop(e,tp,eg,ep,ev,re,r,rp)
+    if re and re:IsMonsterEffect() and re:GetHandler():IsAttribute(ATTRIBUTE_WATER) then
+        eg:ForEach(Card.RegisterFlagEffect,id,RESETS_STANDARD_PHASE_END,0,1)
+    end
 end
 function s.condition0(e)
-    return Duel.GetCustomActivityCount(id,e:GetHandlerPlayer(),ACTIVITY_CHAIN)==0
+    local tp=e:GetHandlerPlayer()
+    return Duel.GetFieldGroupCount(tp,LOCATION_MZONE,0)==0
+        or e:GetHandler():HasFlagEffect(id)
 end
 function s.target1(e,tp,eg,ep,ev,re,r,rp,chk)
     if chk==0 then
