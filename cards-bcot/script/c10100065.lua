@@ -10,7 +10,6 @@ function s.initial_effect(c)
     e1:SetCondition(s.condition1)
     e1:SetTarget(s.target1)
     e1:SetOperation(s.operation1)
-    e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
     c:RegisterEffect(e1)
     --Special Summon another
     local e2=Effect.CreateEffect(c)
@@ -21,7 +20,7 @@ function s.initial_effect(c)
     e2:SetCode(EVENT_TO_GRAVE)
     e2:SetTarget(s.target2)
     e2:SetOperation(s.operation2)
-    e2:SetCountLimit(1,{id,1})
+    e2:SetCountLimit(1,id)
     c:RegisterEffect(e2)
 end
 s.listed_series={0xb01}
