@@ -52,8 +52,8 @@ function s.condition2(e,tp,eg,ep,ev,re,r,rp)
     return e:GetHandler():IsSummonType(SUMMON_TYPE_LINK)
 end
 function s.cost2(e,tp,eg,ep,ev,re,r,rp,chk)
-    if chk==0 then return Duel.CheckLPCost(tp,800) end
-    Duel.PayLPCost(tp,800)
+    if chk==0 then return Duel.CheckLPCost(tp,1200) end
+    Duel.PayLPCost(tp,1200)
 end
 function s.target2(e,tp,eg,ep,ev,re,r,rp,chk)
     if chk==0 then return Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_DECK,0,1,nil,tp) end
